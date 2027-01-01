@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     # Gmail integration
     GOOGLE_SERVICE_ACCOUNT_FILE: str = ""  # path to service account JSON
     GOOGLE_DELEGATED_USER: str = ""  # admin email for domain-wide delegation
+    FLEETGLASS_MAILBOX: str = ""
+    FLEETGLASS_CREDENTIAL_FILE: str = ""
     GMAIL_SYNC_INTERVAL_SECONDS: int = 300  # 5 minutes
     APP_BASE_URL: str = "http://localhost:8000"  # for tracking pixel/link URLs
     SLACK_WEBHOOK_URL: str = ""

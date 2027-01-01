@@ -723,6 +723,7 @@ const SCOPE_GROUPS: Record<string, string[]> = {
   Search: ["search:read"],
   Dashboard: ["dashboard:read"],
   Agent: ["agent:bulk_upload", "agent:research"],
+  Fleetglass: ["fleetglass:log", "fleetglass:summary"],
 };
 
 interface ServiceAccount {
@@ -815,9 +816,14 @@ function ServiceAccountsTab() {
     loadAccounts();
   }
 
+  const generalScopes = Object.values(SCOPE_GROUPS).flat().filter(s => !s.startsWith("fleetglass:"));
+
   function toggleScope(scope: string) {
     setSelectedScopes((prev) => {
-      const next = new Set(prev);
+      if (scope.startsWith("fleetglass:")) {
+        return prev.has(scope) ? new Set<string>() : new Set([scope]);
+      }
+      const next = new Set(Array.from(prev).filter(s => !s.startsWith("fleetglass:")));
       if (next.has(scope)) next.delete(scope);
       else next.add(scope);
       return next;
@@ -825,7 +831,7 @@ function ServiceAccountsTab() {
   }
 
   function toggleAllScopes() {
-    const allScopes = Object.values(SCOPE_GROUPS).flat();
+    const allScopes = generalScopes;
     if (selectedScopes.size === allScopes.length) {
       setSelectedScopes(new Set());
     } else {
@@ -1099,13 +1105,13 @@ function ServiceAccountsTab() {
               <div className="flex items-center justify-between">
                 <Label>Scopes</Label>
                 <Button type="button" variant="ghost" size="sm" onClick={toggleAllScopes}>
-                  {selectedScopes.size === Object.values(SCOPE_GROUPS).flat().length ? "Deselect All" : "Select All"}
+                  {selectedScopes.size === generalScopes.length ? "Deselect All" : "All general scopes"}
                 </Button>
               </div>
               <div className="grid gap-3 max-h-60 overflow-y-auto border rounded-md p-3">
                 {Object.entries(SCOPE_GROUPS).map(([group, scopes]) => (
                   <div key={group}>
-                    <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">{group}</p>
+                    <p className="text-xs font-semibold text-muted-foreground uppercase mb-1">{group}{group === "Fleetglass" ? " (choose one only)" : ""}</p>
                     <div className="flex flex-wrap gap-2">
                       {scopes.map((scope) => (
                         <label key={scope} className="flex items-center gap-1.5 text-sm cursor-pointer">

@@ -64,6 +64,13 @@ export function Sidebar({ onNavigate }: SidebarProps) {
             {item.label}
           </Link>
         ))}
+        {user && ["admin", "manager"].includes(user.role) && (
+          <Link href="/fleetglass" onClick={onNavigate}
+            className={cn("flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium",
+              pathname === "/fleetglass" ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:bg-accent")}>
+            <LayoutDashboard className="h-4 w-4" /> Fleetglass SDR
+          </Link>
+        )}
         {user?.role === "admin" && (
           <Link
             href="/admin"

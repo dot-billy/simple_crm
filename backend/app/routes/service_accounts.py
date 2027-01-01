@@ -283,6 +283,9 @@ async def create_service_account_key(
     if not acct:
         raise HTTPException(status_code=404, detail="Service account not found")
 
+    # Fleetglass connector keys cannot combine scopes or grant send access.
+    if any(s.startswith("fleetglass:") for s in data.scopes) and len(data.scopes) != 1:
+        raise HTTPException(400, "Use one dedicated Fleetglass scope per key")
     # Validate scopes
     for scope in data.scopes:
         if scope not in VALID_SCOPES:
