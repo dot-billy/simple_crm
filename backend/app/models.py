@@ -123,6 +123,8 @@ class APIKeyScope(str, enum.Enum):
     AGENT_BULK_UPLOAD = "agent:bulk_upload"
     AGENT_RESEARCH = "agent:research"
     CATALYST_INTAKE_WRITE = "catalyst_intake:write"
+    FLEETGLASS_LOG = "fleetglass:log"
+    FLEETGLASS_SUMMARY = "fleetglass:summary"
     ALL = "*"
 
 

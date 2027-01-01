@@ -11,6 +11,8 @@ from slowapi.util import get_remote_address
 from sqlalchemy import select
 
 from app.auth import hash_password
+from app.routes import fleetglass
+from app.fleetglass_mail import monitor_threads
 from app.config import settings
 from app.database import engine, async_session, Base
 from app.gmail_sync_worker import gmail_sync_loop
@@ -98,11 +100,14 @@ async def lifespan(app: FastAPI):
 
     # Start background Gmail sync worker
     sync_task = asyncio.create_task(gmail_sync_loop())
+    fleetglass_task = asyncio.create_task(monitor_threads())
     # Start background notification worker (due-soon task scans)
     notif_task = asyncio.create_task(notification_worker_loop())
 
     yield
 
+    fleetglass_task.cancel()
+    await asyncio.gather(fleetglass_task, return_exceptions=True)
     sync_task.cancel()
     notif_task.cancel()
     await engine.dispose()
@@ -160,6 +165,7 @@ app.include_router(agent.router)
 app.include_router(audit.router)
 app.include_router(saved_views.router)
 app.include_router(catalyst_intake.router)
+app.include_router(fleetglass.router)
 
 
 @app.get("/api/health")

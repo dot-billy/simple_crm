@@ -220,3 +220,7 @@ Runs on `http://localhost:3000`. Requires a PostgreSQL instance and the backend 
 - Email HTML is sanitized with DOMPurify before rendering
 - CSV imports are sanitized against formula injection
 - Email tracking URLs are HMAC-signed to prevent tampering
+
+## Fleetglass SDR
+
+See [Fleetglass setup, bot actions and reporting](docs/fleetglass-sdr.md).

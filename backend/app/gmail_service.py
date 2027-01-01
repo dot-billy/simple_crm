@@ -327,8 +327,11 @@ async def _process_message(
     to_emails = _extract_all_emails(to_header)
     cc_emails = _extract_all_emails(cc_header)
 
-    # Determine direction
-    direction = EmailDirection.OUTBOUND if from_email == user_email.lower() else EmailDirection.INBOUND
+    # The From header also appears on unsent drafts. Require Gmail evidence.
+    labels = set(msg.get("labelIds", []))
+    if "DRAFT" in labels or (from_email == user_email.lower() and "SENT" not in labels):
+        return False
+    direction = EmailDirection.OUTBOUND if "SENT" in labels else EmailDirection.INBOUND
 
     # Parse date
     internal_date = msg.get("internalDate")

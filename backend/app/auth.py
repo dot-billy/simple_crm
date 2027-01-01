@@ -1,3 +1,4 @@
+import json
 import time
 from collections import deque
 from datetime import datetime, timedelta, timezone
@@ -83,6 +84,17 @@ async def get_current_user(
                 # Check expiry
                 if candidate.expires_at and candidate.expires_at < datetime.now(timezone.utc):
                     raise credentials_exception
+                # Restrict Fleetglass keys even on legacy routes without a scope dependency.
+                scopes = json.loads(candidate.scopes) if candidate.scopes else []
+                if any(scope.startswith("fleetglass:") for scope in scopes):
+                    allowed = {
+                        "fleetglass:log": ("POST", "/api/fleetglass/events"),
+                        "fleetglass:summary": ("GET", "/api/fleetglass/summary"),
+                    }
+                    if len(scopes) != 1 or (request.method, request.url.path) not in {
+                        allowed.get(scopes[0]), ("GET", "/api/agent/whoami")
+                    }:
+                        raise HTTPException(403, "Restricted Fleetglass key")
                 # Enforce per-key rate limit before recording usage.
                 _check_api_key_rate_limit(candidate)
                 # Update last_used_at

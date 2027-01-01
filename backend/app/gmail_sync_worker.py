@@ -6,7 +6,7 @@ from sqlalchemy import select
 from app.config import settings
 from app.database import async_session
 from app.gmail_service import sync_user_gmail
-from app.models import User
+from app.models import AccountType, User
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +26,7 @@ async def gmail_sync_loop():
         try:
             async with async_session() as db:
                 result = await db.execute(
-                    select(User).where(User.is_active == True)
+                    select(User).where(User.is_active == True, User.account_type == AccountType.HUMAN)
                 )
                 users = result.scalars().all()
 
