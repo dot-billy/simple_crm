@@ -10,10 +10,18 @@ from fastapi import FastAPI, Depends
 from httpx import AsyncClient, ASGITransport
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from app.auth import require_scope
+from app.auth import require_scope, hash_password, verify_password
 from app.database import Base, get_db
 from app.models import APIKey, AccountType, User
 from app.routes import fleetglass
+
+
+class AuthenticationRuntimeTests(unittest.TestCase):
+    def test_actual_password_hash_and_verify(self):
+        secret = "synthetic-rollout-password"
+        encoded = hash_password(secret)
+        self.assertTrue(verify_password(secret, encoded))
+        self.assertFalse(verify_password("different", encoded))
 
 
 class ConnectorTests(unittest.IsolatedAsyncioTestCase):
